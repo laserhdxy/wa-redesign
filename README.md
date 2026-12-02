@@ -1,6 +1,6 @@
 # WA Redesign
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE) ![Status: alpha](https://img.shields.io/badge/status-alpha-orange) [![Latest release](https://img.shields.io/github/v/release/laserhdxy/whatsapp-redesign?include_prereleases)](https://github.com/laserhdxy/whatsapp-redesign/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE) ![Status: alpha](https://img.shields.io/badge/status-alpha-orange) [![Latest release](https://img.shields.io/github/v/release/laserhdxy/wa-redesign?include_prereleases)](https://github.com/laserhdxy/wa-redesign/releases/latest)
 
 A native Android app with a glass-style design that uses your own WhatsApp account as a linked device. Everything runs on your phone, with no server in between.
 
@@ -11,7 +11,7 @@ A native Android app with a glass-style design that uses your own WhatsApp accou
 
 ## Download
 
-**➡️ [Download the latest APK](https://github.com/laserhdxy/whatsapp-redesign/releases/latest)** (asset `wa-redesign-<version>.apk`). Alpha software, see the warnings above.
+**➡️ [Download the latest APK](https://github.com/laserhdxy/wa-redesign/releases/latest)** (asset `wa-redesign-<version>.apk`). Alpha software, see the warnings above.
 
 ## Preview
 
@@ -37,7 +37,7 @@ Glass UI (inspired by the music app Melo), accent colors, voice notes with playb
 
 ## Installation
 
-1. Download the latest APK from the [Releases](https://github.com/laserhdxy/whatsapp-redesign/releases) page and install it (allow "install unknown apps" for your browser/file manager).
+1. Download the latest APK from the [Releases](https://github.com/laserhdxy/wa-redesign/releases) page and install it (allow "install unknown apps" for your browser/file manager).
 2. Open the app, enter your phone number (country code, digits only, no `+`, no leading 0).
 3. The app shows an **8-digit pairing code**. Tap *Open WhatsApp*.
 4. In WhatsApp: **⋮ → Linked devices → Link a device → Link with phone number instead** and type the code.
@@ -48,15 +48,15 @@ Linked devices are limited to 4 by WhatsApp. Chat history is only delivered **on
 
 ## In-app updates
 
-The app checks the [GitHub Releases](https://github.com/laserhdxy/whatsapp-redesign/releases) of this repository and can download and install new versions (Android asks for confirmation). Your pairing and data are kept, so you never need to pair again.
+The app checks the [GitHub Releases](https://github.com/laserhdxy/wa-redesign/releases) of this repository and can download and install new versions (Android asks for confirmation). Your pairing and data are kept, so you never need to pair again.
 
 ## Build from source
 
 Requirements: JDK 21, Android SDK (platform 35, build-tools 35, NDK 26.3), Python 3, Node 18+ for the backend packaging.
 
 ```bash
-git clone https://github.com/laserhdxy/whatsapp-redesign.git
-cd whatsapp-redesign/app
+git clone https://github.com/laserhdxy/wa-redesign.git
+cd wa-redesign/app
 # 1. get nodejs-mobile v18.20.4 (Android, arm64-v8a) and place libnode.so in
 #    app/android/src/main/jniLibs/arm64-v8a/   (not included in the repo, ~50 MB)
 # 2. install backend dependencies
@@ -113,4 +113,4 @@ Everything stays on your device. There is no backend, no analytics and no tracki
 
 "WhatsApp" is a trademark of WhatsApp LLC / Meta Platforms, Inc. This project is not affiliated with or endorsed by them; the name is used only to describe compatibility.
 
-Issues and feature requests: [https://github.com/laserhdxy/whatsapp-redesign/issues](https://github.com/laserhdxy/whatsapp-redesign/issues). Releasing: [docs/RELEASING.md](docs/RELEASING.md).
+Issues and feature requests: [https://github.com/laserhdxy/wa-redesign/issues](https://github.com/laserhdxy/wa-redesign/issues). Releasing: [docs/RELEASING.md](docs/RELEASING.md).

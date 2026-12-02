@@ -37,7 +37,7 @@ import java.net.URL
 object Updater {
     // Public repository (releases tagged alpha2.3, alpha2.4 … with asset wa-redesign-<version>.apk). Compared numerically: alpha2.10 > alpha2.3.
     const val OWNER = "laserhdxy"
-    const val REPO = "whatsapp-redesign"
+    const val REPO = "wa-redesign"
     private const val DAY_MS = 24 * 3600_000L
 
     data class Release(val tag: String, val name: String, val body: String, val apkUrl: String, val size: Long)

@@ -8,6 +8,6 @@ The in-app updater reads the **latest GitHub release**, so tag and asset names m
 4. Add the entry to `CHANGELOG.md` and write `docs/releases/<version>.md` (release text).
 5. Tag the commit `alphaX.Y` (e.g. `alpha2.3`) and push the tag.
 6. On GitHub: *Releases → Draft a new release*, choose the tag, tick **Pre-release** while in alpha, paste `docs/releases/<version>.md` as the text, attach the APK as an asset, publish.
-7. Check: https://github.com/laserhdxy/whatsapp-redesign/releases/latest shows the new release and the asset name matches; open the old app version and run *Check for updates*.
+7. Check: https://github.com/laserhdxy/wa-redesign/releases/latest shows the new release and the asset name matches; open the old app version and run *Check for updates*.
 
 Notes: never attach `auth`, logs or databases. Keep exactly one APK asset per release. Tag = version string the updater compares.
