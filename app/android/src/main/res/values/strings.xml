@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WA Redesign</string>
+    <string name="ch_service">Connection</string>
+    <string name="ch_service_desc">Ongoing notification while the WhatsApp connection is running</string>
+    <string name="ch_messages">Messages</string>
+    <string name="ch_messages_desc">New messages</string>
+    <string name="soon">%1$s is coming in a later version</string>
+</resources>

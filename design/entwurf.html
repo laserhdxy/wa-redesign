@@ -1,0 +1,665 @@
+<title>WA Remake Entwurf</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* Layout: one phone-sized app. Desktop shows it in a frame with a screen jumper; on a phone it fills the screen.
+   Single dark look on purpose (like Melo). */
+:root{
+  color-scheme: dark;
+  --bg:#0a0b0d;
+  --fg:#f3f4f6;
+  --fg-2:rgba(243,244,246,.66);
+  --fg-3:rgba(243,244,246,.52);
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.13);
+  --accent:#7fe3b6;
+  --on-accent:#0b0c0e;
+  --ok:#5ad17f;
+  --danger:#ff7a7a;
+  --glass-rgb:38,40,46;
+  --glass-a:.15;
+  --glass-blur:22px;
+  /* radius scale */
+  --r-pill:999px; --r-card:22px; --r-bubble:20px;
+  /* spacing scale */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px;
+  /* motion */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in:cubic-bezier(.5,0,.75,0);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --t-in:240ms; --t-out:190ms;   /* exits ~20% shorter */
+  --font-display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+/* 4. scale to 0.97 on press */
+button{transition:transform 140ms var(--ease-out)}
+button:active{transform:scale(.97)}
+
+/* ---------- stage / phone frame ---------- */
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-block:16px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.jump button{padding:7px 14px;border-radius:var(--r-pill);border:1px solid var(--line);color:var(--fg-2);font-size:13px}
+.jump button.on{background:var(--fg);color:var(--on-accent);border-color:transparent}
+.phone{position:relative;width:400px;max-width:100%;height:min(870px, calc(100% - 50px));border-radius:46px;overflow:hidden;
+  background:var(--bg);border:1px solid var(--line-2);box-shadow:0 30px 80px rgba(0,0,0,.6);--top:40px}
+.sb{position:absolute;inset:0 0 auto;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:13px;font-weight:600;z-index:30;pointer-events:none;font-variant-numeric:tabular-nums}
+.sb i{display:inline-block;width:22px;height:10px;border-radius:3px;border:1.5px solid var(--fg-2);position:relative}
+.sb i::after{content:"";position:absolute;inset:1px 6px 1px 1px;background:var(--fg);border-radius:1px}
+@media (max-width:600px){
+  body{padding-left:0;padding-right:0}
+  .stage{padding-block:0;gap:0}
+  .jump,.sb{display:none}
+  .phone{width:100%;height:100%;border-radius:0;border:0;box-shadow:none;--top:8px}
+}
+
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+#v-main{view-transition-name:v-main} #v-chat{view-transition-name:v-chat} #v-login{view-transition-name:v-login}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ---------- view transitions: 16. overlap old & new, 20. shared avatar ---------- */
+::view-transition-old(v-main),::view-transition-old(v-chat),::view-transition-old(v-login){animation:vtOut var(--t-out) var(--ease-in) both}
+::view-transition-new(v-main),::view-transition-new(v-chat),::view-transition-new(v-login){animation:vtIn var(--t-in) var(--ease-out) both}
+::view-transition-group(peer){animation-duration:320ms;animation-timing-function:var(--ease-io)}
+@keyframes vtIn{from{opacity:0;transform:scale(.985)}}
+@keyframes vtOut{to{opacity:0}}
+html.reveal::view-transition-old(*),html.reveal::view-transition-new(*){animation:none;mix-blend-mode:normal}
+
+/* ---------- glass ---------- */
+.glass{background:rgba(var(--glass-rgb),var(--glass-a));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(170%);backdrop-filter:blur(var(--glass-blur)) saturate(170%);
+  border:1px solid var(--line-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.35)}
+.gbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.gbtn svg{width:20px;height:20px}
+
+.glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(110% 45% at 15% -5%, color-mix(in srgb,var(--accent) 20%,transparent), transparent 70%)}
+
+/* ---------- headings ---------- */
+.head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:calc(var(--top) + 14px) var(--s5) var(--s3)}
+h1{font-family:var(--font-display);font-weight:800;font-size:34px;letter-spacing:-.02em;margin:0;line-height:1.1;text-wrap:balance}
+.conn{display:flex;align-items:center;gap:var(--s2);height:36px;padding:0 14px;border-radius:var(--r-pill);font-size:13px;color:var(--fg-2)}
+.conn b{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);padding:var(--s5) var(--s5) var(--s2)}
+
+/* ---------- avatars ---------- */
+.av{flex:none;border-radius:30%;position:relative;overflow:hidden;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;color:rgba(255,255,255,.85);
+  background:
+   radial-gradient(circle at 28% 30%, hsl(var(--h1) 85% 68%), transparent 58%),
+   radial-gradient(circle at 75% 80%, hsl(var(--h2) 75% 48%), transparent 62%),
+   hsl(var(--h1) 40% 24%)}
+
+/* ---------- chat list ---------- */
+.list{display:flex;flex-direction:column;padding:var(--s1) var(--s2) 130px}
+.row{display:flex;align-items:center;gap:var(--s4);padding:10px var(--s3);border-radius:20px;text-align:left;width:100%}
+@media (hover:hover){.row:hover{background:rgba(255,255,255,.04)}}
+.row .av{width:58px;height:58px;font-size:20px}
+.row .nm{flex:1;min-width:0;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm.read{color:rgba(243,244,246,.86);font-weight:500}
+.row .sub{display:block;font-size:13px;font-weight:400;color:var(--fg-3);margin-top:2px}
+/* pinned group: 14. inner radius = outer - padding (26 - 4 = 22) */
+.pinned{border:1px solid var(--line-2);border-radius:26px;padding:var(--s1);margin-bottom:var(--s2);display:flex;flex-direction:column}
+.pinned .row{border-radius:22px}
+.pinned .row + .row{position:relative}
+.pinned .row + .row::before{content:"";position:absolute;left:86px;right:var(--s4);top:0;border-top:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;margin-right:6px;
+  box-shadow:0 0 12px 3px color-mix(in srgb,var(--accent) 65%,transparent);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.65}}
+/* 3. stagger list rows by 30ms, 1. ease-out entrances */
+.stagger > .head,.stagger > .card,.stagger > .label,.stagger .list > :not(.pinned),.stagger .pinned > *{animation:rowIn 280ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}}
+/* 19. loading state */
+.skel{display:flex;align-items:center;gap:var(--s4);padding:10px var(--s3)}
+.skel i{display:block;border-radius:var(--r-pill);background:linear-gradient(90deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 70%);background-size:300% 100%;animation:shimmer 1.3s linear infinite}
+.skel i:first-child{width:58px;height:58px;border-radius:30%;flex:none}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ---------- bottom nav pill: 20. one moving indicator, 9. ease-in-out move, 5. stretch 12% ---------- */
+.nav{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));height:68px;border-radius:var(--r-pill);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:6px;z-index:20}
+.nav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:var(--r-pill);
+  background:color-mix(in srgb,var(--accent) 18%,transparent);transform:translateX(calc(var(--n,0) * 100%));transition:transform 320ms var(--ease-io)}
+.nav .ind.moving{animation:stretch 320ms var(--ease-io)}
+@keyframes stretch{50%{scale:1.12 1}}
+.nav button{position:relative;border-radius:var(--r-pill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--fg-2);transition:color 200ms var(--ease-out),transform 140ms var(--ease-out)}
+.nav svg{width:22px;height:22px}
+.nav button.on{color:var(--accent)}
+
+/* ---------- status / calls ---------- */
+.ring{padding:3px;border-radius:33%;background:var(--accent)}
+.ring .av{border:3px solid var(--bg)}
+.ring.seen{background:var(--line-2)}
+.callic{width:16px;height:16px;color:var(--fg-3)}
+.callic.miss{color:var(--danger)}
+
+/* ---------- chat ---------- */
+.chatbg{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 55% at 50% -8%, hsl(var(--ch) 65% 40% / .95), transparent 72%),
+             linear-gradient(180deg, hsl(var(--ch) 40% 17%) 0%, var(--bg) 62%)}
+.nograd .chatbg{background:none}
+.chathead{position:absolute;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(var(--top) + 8px) 14px 10px}
+.who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 var(--s4) 0 6px;border-radius:var(--r-pill)}
+.who .av{width:40px;height:40px;font-size:15px}
+.who b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;font-size:12px;color:var(--fg-2)}
+.msgs{display:flex;flex-direction:column;gap:var(--s1);padding:calc(var(--top) + 84px) 14px 110px}
+.sys{align-self:center;font-size:12px;color:var(--fg-2);padding:6px var(--s3);border-radius:var(--r-pill);background:rgba(0,0,0,.28);margin:var(--s2) 0;text-align:center}
+/* time + read state ABOVE the message (Discord-style) */
+.mh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg-3);margin-top:var(--s3);padding:0 6px;font-variant-numeric:tabular-nums}
+.mh.me{align-self:flex-end}
+.mh.them{align-self:flex-start}
+.mh b{font-weight:600;font-size:12.5px}
+.mh svg{width:16px;height:16px;color:var(--accent)}
+.mh .pulse{animation:tick 520ms var(--ease-out) 380ms both}
+@keyframes tick{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+.b{max-width:78%;padding:9px 14px;border-radius:var(--r-bubble);line-height:1.38;font-size:15.5px;word-wrap:break-word}
+.b.them{align-self:flex-start;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.b.me{align-self:flex-end;background:color-mix(in srgb,var(--accent) 30%,#16181c)}
+/* 6. stagger as details settle */
+.settle > *{animation:rowIn 300ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 28ms)}
+/* 11. enter from the trigger (send button, bottom right) */
+.new{animation:fromSend 260ms var(--ease-out) both}
+.new.b{transform-origin:100% 100%}
+@keyframes fromSend{from{opacity:0;transform:translate(10px,14px) scale(.95)}}
+.voice{display:flex;align-items:center;gap:10px;min-width:230px;padding:2px 0}
+.play{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--on-accent);display:grid;place-items:center;flex:none}
+.play svg{width:16px;height:16px}
+.play .a svg{translate:1px 0} /* 17. optical centre of the triangle */
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:30px}
+.wave i{flex:1;border-radius:2px;background:rgba(255,255,255,.32);min-width:2px;transition:background 120ms linear}
+.wave i.p{background:#fff}
+.vt{font-size:12px;color:var(--fg-2);font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
+.photo{padding:var(--s1);max-width:72%}
+.photo .img{width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#f4b37a 0%,#d06a7d 48%,#3b2a52 100%)}
+.photo .img svg{width:100%;height:100%}
+.photo p{margin:6px 10px 4px}
+.inbar{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:var(--s2);z-index:10}
+.field{flex:1;display:flex;align-items:center;gap:var(--s1);height:54px;border-radius:var(--r-pill);padding:0 6px}
+.field input{flex:1;min-width:0;height:100%;background:none;border:0;color:var(--fg);font:inherit;font-size:16px;outline:none;padding:0 6px}
+.field input::placeholder{color:var(--fg-3)}
+.field .gbtn{width:42px;height:42px;background:rgba(255,255,255,.08)}
+#plus svg{transition:transform 220ms var(--ease-out)}
+#plus.open svg{transform:rotate(45deg)}
+.send{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+/* 18. crossfade icons + blur */
+.swap{display:grid;place-items:center}
+.swap > span{grid-area:1/1;display:grid;place-items:center;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out),filter 180ms var(--ease-out)}
+.swap > .b2{opacity:0;transform:scale(.6);filter:blur(4px)}
+.swap.alt > .a{opacity:0;transform:scale(.6);filter:blur(4px)}
+.swap.alt > .b2{opacity:1;transform:none;filter:none}
+.send svg{width:22px;height:22px}
+/* 2./10./11./12. attachment popover: 200ms, starts at .95, grows out of and back into the + button */
+.pop{position:absolute;left:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:12;border-radius:var(--r-card);padding:6px;width:220px;
+  transform-origin:24px 100%;opacity:0;transform:scale(.95) translateY(6px);
+  transition:opacity 160ms var(--ease-in),transform 160ms var(--ease-in);
+  background:rgba(var(--glass-rgb),max(var(--glass-a),.7))}
+.pop.open{opacity:1;transform:none;transition-duration:200ms;transition-timing-function:var(--ease-out)}
+.pop button{display:flex;align-items:center;gap:var(--s3);width:100%;padding:11px var(--s3);border-radius:16px;font-size:15px;text-align:left}
+@media (hover:hover){.pop button:hover{background:rgba(255,255,255,.07)}}
+.pop svg{width:20px;height:20px;color:var(--accent)}
+
+/* ---------- settings ---------- */
+.card{margin:0 var(--s4);border-radius:var(--r-card);background:rgba(255,255,255,.045);border:1px solid var(--line);overflow:hidden}
+.srow{display:flex;align-items:center;gap:14px;padding:14px var(--s4);width:100%;text-align:left}
+.srow + .srow, .card > * + .srow{border-top:1px solid var(--line)}
+button.srow:active,.prof:active{transform:none;background:rgba(255,255,255,.05)}
+.srow .ic{width:22px;height:22px;color:var(--fg-2);flex:none}
+.srow .t{flex:1;min-width:0}
+.srow .t b{display:block;font-weight:500;font-size:15.5px}
+.srow .t small{display:block;font-size:12.5px;color:var(--fg-3);margin-top:2px}
+.srow .v{font-size:14px}
+.chev{width:18px;height:18px;color:var(--fg-3);flex:none}
+.prof{display:flex;align-items:center;gap:14px;padding:14px var(--s4);width:100%;text-align:left}
+.prof .av{width:56px;height:56px;font-size:20px}
+.sw{display:flex;gap:10px;padding:var(--s1) var(--s4) var(--s4);flex-wrap:wrap}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--fg-2);width:56px}
+.sw span{width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);transition:border-color 200ms var(--ease-out)}
+.sw button.on{color:var(--fg)}
+.sw button.on span{border-color:var(--fg)}
+.slider{padding:var(--s3) var(--s4) 14px;border-top:1px solid var(--line)}
+.slider .top{display:flex;justify-content:space-between;font-size:15.5px;font-weight:500;margin-bottom:10px}
+.slider .top span{color:var(--fg-3);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tog{width:50px;height:30px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);position:relative;flex:none;transition:background 220ms var(--ease-io)}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:var(--r-pill);background:#fff;transition:transform 240ms var(--ease-io),width 240ms var(--ease-io)}
+.tog[aria-pressed=true]{background:var(--accent)}
+.tog[aria-pressed=true]::after{transform:translateX(20px)}
+.tog.moving::after{width:27px}                                  /* 5. stretch moving knob ~12% */
+.tog[aria-pressed=true].moving::after{transform:translateX(17px)}
+.tog:active{transform:none}
+.badge{min-width:24px;height:22px;padding:0 var(--s2);border-radius:var(--r-pill);background:rgba(255,255,255,.1);font-size:12px;display:grid;place-items:center;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.danger b{color:var(--danger)}
+
+/* ---------- login ---------- */
+.login{flex:1;display:flex;flex-direction:column;padding:calc(var(--top) + 40px) var(--s6) calc(28px + env(safe-area-inset-bottom,0px));gap:22px;position:relative}
+.login h1{font-size:38px}
+.login p.lead{margin:-8px 0 0;color:var(--fg-2);font-size:16px;line-height:1.5;max-width:30ch}
+.inp{display:flex;align-items:center;height:60px;border-radius:20px;padding:0 18px;gap:10px;font-size:18px}
+.inp span{color:var(--fg-2)}
+.inp input{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;outline:none;font-variant-numeric:tabular-nums}
+.cta{height:58px;border-radius:var(--r-pill);background:#fff;color:var(--on-accent);font-weight:600;font-size:16px;width:100%;flex:none}
+.ghost{height:48px;border-radius:var(--r-pill);font-size:14px;color:var(--fg-2);padding:0 18px;flex:none}
+.code{display:flex;justify-content:center;align-items:center;gap:6px;font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums}
+.code i{font-style:normal;width:36px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.07);border:1px solid var(--line);
+  animation:rowIn 300ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms)}
+.code em{width:10px;height:2px;background:var(--fg-3);margin:0 var(--s1)}
+.steps{display:flex;flex-direction:column;gap:var(--s3);margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:var(--s3);align-items:flex-start;color:var(--fg-2);font-size:14.5px;line-height:1.45;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.steps b{color:var(--fg);font-weight:600}
+.wait{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--fg-2);font-size:14px}
+.wait span{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
+.spacer{flex:1}
+.ok{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);margin:30px auto 0;position:relative}
+.ok svg{width:40px;height:40px}
+/* 8. pulse to confirm success */
+.ok::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:okRing 900ms var(--ease-out) 150ms both}
+@keyframes okRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
+.ok svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw 360ms var(--ease-out) 80ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ok svg path{stroke-dashoffset:0}}
+</style>
+
+<div class="stage">
+  <nav class="jump" aria-label="Bildschirm wählen">
+    <button data-go="login">Login</button>
+    <button data-go="chats">Chatliste</button>
+    <button data-go="chat-lena">Chat</button>
+    <button data-go="gruppen">Gruppen</button>
+    <button data-go="einstellungen">Einstellungen</button>
+  </nav>
+
+  <div class="phone" id="phone">
+    <div class="sb"><span>22:20</span><i></i></div>
+
+    <section class="view" id="v-login">
+      <div class="glow"></div>
+      <div class="login" id="loginBox"></div>
+    </section>
+
+    <section class="view" id="v-main">
+      <div class="glow"></div>
+      <div class="scroll" id="mainScroll"></div>
+      <nav class="nav glass" id="nav"><span class="ind" id="ind"></span></nav>
+    </section>
+
+    <section class="view" id="v-chat">
+      <div class="chatbg"></div>
+      <header class="chathead">
+        <button class="gbtn glass" id="back" aria-label="Zurück"></button>
+        <div class="who glass" id="who"></div>
+        <button class="gbtn glass" id="callbtn" aria-label="Anrufen"></button>
+      </header>
+      <div class="scroll" id="chatScroll"><div class="msgs" id="msgs"></div></div>
+      <div class="pop glass" id="pop" hidden></div>
+      <form class="inbar" id="inbar">
+        <div class="field glass">
+          <button type="button" class="gbtn" id="plus" aria-label="Anhang" aria-expanded="false"></button>
+          <input id="msgInput" placeholder="Nachricht" autocomplete="off">
+        </div>
+        <button class="send swap" id="sendBtn" aria-label="Sprachnachricht aufnehmen"></button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<script>
+const sv = (body, w=1.8, extra='') => `<svg ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const I = {
+  chats:sv('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),
+  groups:sv('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  calls:sv('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'),
+  status:sv('<circle cx="12" cy="12" r="9.5" stroke-dasharray="11 3.2"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>'),
+  settings:sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  back:sv('<path d="M15 18l-6-6 6-6"/>',2),
+  chev:sv('<path d="M9 18l6-6-6-6"/>',2,'class="chev"'),
+  plus:sv('<path d="M12 5v14M5 12h14"/>',2),
+  mic:sv('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',2),
+  send:sv('<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',2),
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>',
+  ticks:sv('<path d="M1.5 12.5l4.5 4.5 9-10"/><path d="M10 16.5l.5.5 9-10"/>',2),
+  search:sv('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',1.8,'class="ic"'),
+  archive:sv('<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',1.8,'class="ic"'),
+  link:sv('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',1.8,'class="ic"'),
+  bell:sv('<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',1.8,'class="ic"'),
+  wifi:sv('<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/>',1.8,'class="ic"'),
+  logout:sv('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',1.8,'class="ic" style="color:var(--danger)"'),
+  drop:sv('<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',1.8,'class="ic"'),
+  in:m=>sv('<path d="M17 7L7 17"/><path d="M16 17H7V8"/>',2,`class="callic${m?' miss':''}"`),
+  out:sv('<path d="M7 17L17 7"/><path d="M8 7h9v9"/>',2,'class="callic"'),
+  check:sv('<path d="M5 12.5l4.5 4.5L19 7"/>',2.4),
+  image:sv('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),
+  camera:sv('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
+  file:sv('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'),
+  pin:sv('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>')
+};
+
+/* ---------- fake data (no real chats) ---------- */
+const C = [
+  {id:'lena',  name:'Lena',            h:[335,15],  pinned:true, unread:true,  seen:'online'},
+  {id:'jonas', name:'Jonas',           h:[205,250], pinned:true,               seen:'zuletzt online 18:40'},
+  {id:'wg',    name:'WG Kochplan',     h:[95,140],  group:true,  unread:true,  members:'Ali, Jonas, Mia, Du'},
+  {id:'oma',   name:'Oma Hilde',       h:[32,8],    unread:true,               seen:'zuletzt online 12:05'},
+  {id:'mia',   name:'Mia Krause',      h:[155,190],                            seen:'online'},
+  {id:'fuss',  name:'Fußball Dienstag',h:[0,30],    group:true,                members:'14 Mitglieder'},
+  {id:'tobi',  name:'Tobi',            h:[268,300],                            seen:'zuletzt online gestern'},
+  {id:'fam',   name:'Familie',         h:[220,265], group:true,                members:'Mama, Papa, Oma Hilde, Du'},
+  {id:'sarah', name:'Sarah (Arbeit)',  h:[48,85],                              seen:'zuletzt online 09:12'},
+  {id:'kai',   name:'Kai',             h:[180,210],                            seen:'zuletzt online Mo.'}
+];
+const byId = id => C.find(c=>c.id===id);
+const av = (c,size) => `<div class="av${c.group?' grp':''}" data-av="${c.id||''}" style="--h1:${c.h[0]};--h2:${c.h[1]};${size?`width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px`:''}">${c.name[0]}</div>`;
+
+function thread(c){
+  if(c.group) return [
+    {t:'sys', x:'Heute'},
+    {f:'them', who:'Ali', col:28, x:'Wer kocht Donnerstag? Ich hab Spätschicht', time:'18:14'},
+    {f:'them', who:'Mia', col:160, x:'Ich kann, gibt Curry', time:'18:16'},
+    {f:'them', who:'Mia', col:160, voice:9, time:'18:16'},
+    {f:'me', x:'Ich bring Reis mit', time:'18:22'},
+    {f:'them', who:'Jonas', col:215, photo:true, x:'Einkaufsliste hängt am Kühlschrank', time:'18:29'},
+    {f:'them', who:'Ali', col:28, x:'Legende', time:'18:31'}
+  ];
+  return [
+    {t:'sys', x:'Nachrichten sind Ende-zu-Ende-verschlüsselt'},
+    {t:'sys', x:'Heute'},
+    {f:'them', x:'Bist du heute Abend noch da?', time:'19:02'},
+    {f:'me', x:'Ja, ab 8 ungefähr', time:'19:04'},
+    {f:'them', voice:14, time:'19:05'},
+    {f:'them', photo:true, x:'Schau mal, der Ausblick vom Balkon', time:'19:07'},
+    {f:'me', voice:6, time:'19:09'},
+    {f:'me', x:'Sieht mega aus! Ich bring den Kuchen mit', time:'19:09'}
+  ];
+}
+
+/* ---------- state ---------- */
+let tab='chats', current=null, gradOn=true, loading=false, prevView=null, returnTo=null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canVT = !!document.startViewTransition && !reduced;
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const $ = s => document.querySelector(s);
+
+/* ---------- routing ---------- */
+const TABS = [['chats','Chats',I.chats],['gruppen','Gruppen',I.groups],['anrufe','Anrufe',I.calls],['status','Status',I.status],['einstellungen','Ich',I.settings]];
+let where = location.hash.slice(1) || 'chats';
+function go(name){
+  where = name;
+  try{ if(location.hash.slice(1)!==name) history.pushState(null,'','#'+name); }catch(e){}
+  route();
+}
+function clearPeer(){ document.querySelectorAll('.av').forEach(a=>a.style.viewTransitionName=''); }
+function route(){
+  const h = where;
+  const next = h==='login' ? 'login' : (h.startsWith('chat-') && byId(h.slice(5))) ? 'chat' : 'main';
+  const apply = () => render(h, next);
+  if(canVT && prevView && prevView!==next){
+    const t = document.startViewTransition(apply);
+    t.finished.finally(clearPeer);
+  } else apply();
+  prevView = next;
+}
+function render(h, next){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on',
+    b.dataset.go===h || (b.dataset.go==='chat-lena' && h.startsWith('chat-'))));
+  if(next==='login'){ $('#v-login').classList.add('on'); renderLogin(1); return; }
+  if(next==='chat'){ $('#v-chat').classList.add('on'); openChat(byId(h.slice(5))); return; }
+  const newTab = TABS.some(t=>t[0]===h) ? h : 'chats';
+  $('#v-main').classList.add('on');
+  setTab(newTab);
+}
+const fromUrl = () => { const h=location.hash.slice(1)||'chats'; if(h!==where){ where=h; route(); } };
+window.addEventListener('hashchange', fromUrl);
+window.addEventListener('popstate', fromUrl);
+document.querySelectorAll('.jump button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- nav pill ---------- */
+$('#nav').insertAdjacentHTML('beforeend', TABS.map(([k,l,ic])=>`<button data-t="${k}" aria-label="${l==='Ich'?'Einstellungen':l}">${ic}<span>${l}</span></button>`).join(''));
+$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function setTab(t){
+  const ind=$('#ind'), i=TABS.findIndex(x=>x[0]===t), was=tab;
+  if(was!==t && !reduced){ ind.classList.remove('moving'); void ind.offsetWidth; ind.classList.add('moving'); }
+  ind.style.setProperty('--n', i);
+  $('#nav').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  tab=t; renderMain();
+}
+
+/* ---------- main tabs ---------- */
+const head = (title, right='') => `<div class="head"><h1>${title}</h1>${right}</div>`;
+const connPill = `<div class="conn glass"><b></b>Verbunden</div>`;
+const rowHTML = c => `<button class="row" data-id="${c.id}">${av(c)}
+  <span class="nm ${c.unread?'':'read'}">${c.name}${c.group?`<span class="sub">${c.members}</span>`:''}</span>
+  ${c.unread?'<span class="dot" role="img" aria-label="Neue Nachricht"></span>':''}</button>`;
+function renderMain(){
+  const s = $('#mainScroll'); let html='';
+  if(loading){
+    s.innerHTML = head(tab==='gruppen'?'Gruppen':'Chats', connPill) +
+      `<div class="list" aria-label="Chats werden geladen">${Array.from({length:7},(_,i)=>`<div class="skel"><i></i><i style="width:${[46,32,58,40,52,36,44][i]}%;height:14px"></i></div>`).join('')}</div>`;
+    return;
+  }
+  if(tab==='chats'){
+    const solo = C.filter(c=>!c.group);
+    html = head('Chats', connPill) + `<div class="list">
+      <div class="pinned" role="group" aria-label="Angeheftet">${solo.filter(c=>c.pinned).map(rowHTML).join('')}</div>
+      ${solo.filter(c=>!c.pinned).map(rowHTML).join('')}</div>`;
+  } else if(tab==='gruppen'){
+    html = head('Gruppen', connPill) + `<div class="list">${C.filter(c=>c.group).map(rowHTML).join('')}</div>`;
+  } else if(tab==='anrufe'){
+    const calls=[['lena','in','Heute, 17:48'],['oma','miss','Heute, 12:10'],['jonas','out','Gestern, 21:03'],['fam','in','Gestern, 19:30'],['kai','out','Sa., 14:22']];
+    html = head('Anrufe', connPill) + `<div class="list">${calls.map(([id,d,when])=>{const c=byId(id);const miss=d==='miss';return `
+      <div class="row">${av(c)}<span class="nm read" style="${miss?'color:var(--danger)':''}">${c.name}<span class="sub" style="display:flex;align-items:center;gap:4px">${d==='out'?I.out:I.in(miss)}${when}</span></span>
+      <button class="gbtn glass" aria-label="${c.name} anrufen" style="width:42px;height:42px">${I.calls}</button></div>`}).join('')}</div>`;
+  } else if(tab==='status'){
+    html = head('Status', connPill) +
+      `<div class="label">Neu</div>
+       <div class="list" style="padding-bottom:0">${[['lena','vor 12 Min.'],['mia','vor 1 Std.'],['tobi','vor 3 Std.']].map(([id,w])=>{const c=byId(id);return `<button class="row"><span class="ring">${av(c,52)}</span><span class="nm">${c.name}<span class="sub">${w}</span></span></button>`}).join('')}</div>
+       <div class="label">Gesehen</div>
+       <div class="list">${['jonas','kai'].map(id=>{const c=byId(id);return `<button class="row"><span class="ring seen">${av(c,52)}</span><span class="nm read">${c.name}<span class="sub">Heute, 08:15</span></span></button>`}).join('')}</div>`;
+  } else {
+    html = renderSettings();
+  }
+  s.innerHTML = html; s.scrollTop=0;
+  // stagger rows (and pinned rows inside their group)
+  let i=0; s.querySelectorAll('.list > *, .pinned > .row, .card, .label, .head').forEach(el=>{ if(!el.classList.contains('pinned')) el.style.setProperty('--i', Math.min(i++, 12)); });
+  s.classList.remove('stagger'); void s.offsetWidth; s.classList.add('stagger');
+  s.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=()=>{
+    const a=r.querySelector('.av'); if(canVT) a.style.viewTransitionName='peer'; go('chat-'+r.dataset.id);
+  });
+  if(returnTo){ const a=s.querySelector(`.av[data-av="${returnTo}"]`); if(a&&canVT) a.style.viewTransitionName='peer'; returnTo=null; }
+  if(tab==='einstellungen') wireSettings();
+}
+
+/* ---------- settings ---------- */
+const ACCENTS=[['Minze','#7fe3b6'],['Eisblau','#8ec5ff'],['Amethyst','#c3a2ff'],['Koralle','#ff9d86'],['Sonne','#ffd36e'],['Mono','#e9eaec']];
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderSettings(){
+  const acc = cssVar('--accent'), ga = Math.round(parseFloat(cssVar('--glass-a'))*100), gb = parseFloat(cssVar('--glass-blur'));
+  return head('Einstellungen') + `
+  <div class="card"><button class="prof">${av({name:'Du',h:[200,170]})}<span style="flex:1;min-width:0"><b style="font-size:17px;font-weight:600;display:block">Du</b><small style="color:var(--fg-3);font-size:13px">+49 151 ••• 2047 · Profil & Info</small></span>${I.chev}</button></div>
+
+  <div class="label">Darstellung</div>
+  <div class="card">
+    <div style="padding:14px 16px 10px;font-size:15.5px;font-weight:500">Akzentfarbe</div>
+    <div class="sw" id="sw">${ACCENTS.map(([n,c])=>`<button data-c="${c}" class="${c===acc?'on':''}" aria-label="${n}"><span style="background:${c}"></span>${n}</button>`).join('')}</div>
+    <div class="slider"><div class="top"><label for="ga">Glas-Deckkraft</label><span id="gaV">${ga} %</span></div><input type="range" id="ga" min="5" max="90" value="${ga}"></div>
+    <div class="slider"><div class="top"><label for="gb">Glas-Unschärfe</label><span id="gbV">${gb} dp</span></div><input type="range" id="gb" min="0" max="40" value="${gb}"></div>
+    <div class="srow">${I.drop}<span class="t"><b>Chat-Farbe aus Profilbild</b><small>Weicher Farbverlauf oben im Chat</small></span><button class="tog" id="gradTog" aria-pressed="${gradOn}" aria-label="Chat-Farbe aus Profilbild"></button></div>
+  </div>
+
+  <div class="label">Chats</div>
+  <div class="card">
+    <button class="srow">${I.search}<span class="t"><b>Suchen</b><small>Chats und Nachrichten durchsuchen</small></span>${I.chev}</button>
+    <button class="srow">${I.archive}<span class="t"><b>Archiviert</b></span><span class="badge">3</span>${I.chev}</button>
+    <button class="srow">${I.link}<span class="t"><b>Drittanbieter-Chats</b></span>${I.chev}</button>
+  </div>
+
+  <div class="label">Benachrichtigungen</div>
+  <div class="card">
+    <button class="srow">${I.bell}<span class="t"><b>Töne und Vorschau</b><small>Nachrichten, Gruppen, Anrufe</small></span>${I.chev}</button>
+  </div>
+
+  <div class="label">Verbindung</div>
+  <div class="card">
+    <div class="srow">${I.wifi}<span class="t"><b>Verknüpft als Gerät</b><small>Seit 30.11.2026, läuft komplett auf diesem Handy</small></span><span class="v" style="color:var(--ok)">Verbunden</span></div>
+    <button class="srow danger" id="logout">${I.logout}<span class="t"><b>Abmelden</b><small>Gerät aus WhatsApp entfernen</small></span></button>
+  </div>
+  <div style="height:130px"></div>`;
+}
+function setAccent(c){
+  document.documentElement.style.setProperty('--accent',c); store.set('wa-accent',c);
+  document.querySelectorAll('#sw button').forEach(x=>x.classList.toggle('on',x.dataset.c===c));
+}
+function wireSettings(){
+  const root=document.documentElement.style;
+  /* 17. masks for colour: new accent spreads as a circle from the tapped swatch */
+  document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c; if(c===cssVar('--accent')) return;
+    if(!canVT){ setAccent(c); return; }
+    const v=$('#v-main').getBoundingClientRect(), s=b.querySelector('span').getBoundingClientRect();
+    const x=s.left+s.width/2-v.left, y=s.top+s.height/2-v.top, r=Math.hypot(Math.max(x,v.width-x),Math.max(y,v.height-y));
+    document.documentElement.classList.add('reveal');
+    const t=document.startViewTransition(()=>setAccent(c));
+    t.ready.then(()=>document.documentElement.animate(
+      {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},
+      {duration:520,easing:'cubic-bezier(.23,1,.32,1)',pseudoElement:'::view-transition-new(v-main)'}));
+    t.finished.finally(()=>document.documentElement.classList.remove('reveal'));
+  });
+  /* 14. no tweening while the slider is held: values apply directly */
+  $('#ga').oninput=e=>{root.setProperty('--glass-a',e.target.value/100);$('#gaV').textContent=e.target.value+' %';store.set('wa2-ga',e.target.value/100)};
+  $('#gb').oninput=e=>{root.setProperty('--glass-blur',e.target.value+'px');$('#gbV').textContent=e.target.value+' dp';store.set('wa2-gb',e.target.value)};
+  $('#gradTog').onclick=e=>{const b=e.currentTarget;gradOn=!gradOn;b.setAttribute('aria-pressed',gradOn);
+    b.classList.add('moving');setTimeout(()=>b.classList.remove('moving'),240);
+    $('#v-chat').classList.toggle('nograd',!gradOn);store.set('wa-grad',gradOn?'1':'0')};
+  $('#logout').onclick=()=>go('login');
+}
+
+/* ---------- chat ---------- */
+let playing=null;
+function bars(seed,n=30){const a=[];for(let i=0;i<n;i++){a.push(18+Math.round(78*Math.abs(Math.sin(seed*1.7+i*.9)*Math.cos(i*.37+seed))))}return a}
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const swapIcons = (a,b) => `<span class="a">${a}</span><span class="b2">${b}</span>`;
+function msgHTML(m,i,prev,isNew){
+  if(m.t==='sys') return `<div class="sys">${m.x}</div>`;
+  const nc = isNew?' new':'';
+  // header line ABOVE the message: when sender, group author or minute changes
+  const newHead = !prev || prev.t || prev.f!==m.f || prev.who!==m.who || prev.time!==m.time;
+  const hd = !newHead ? '' : `<div class="mh ${m.f}${nc}">${m.who?`<b style="color:hsl(${m.col} 80% 72%)">${m.who}</b>`:''}<span>${m.time}</span>${m.f==='me'?`<span class="${isNew?'pulse':''}" aria-label="Gelesen">${I.ticks}</span>`:''}</div>`;
+  if(m.voice){
+    return hd+`<div class="b ${m.f}${nc}"><div class="voice" data-d="${m.voice}">
+      <button class="play swap" aria-label="Abspielen">${swapIcons(I.play,I.pause)}</button>
+      <div class="wave">${bars(i+m.voice).map(h=>`<i style="height:${h}%"></i>`).join('')}</div>
+      <span class="vt">${fmt(m.voice)}</span></div></div>`;
+  }
+  if(m.photo){
+    return hd+`<div class="b ${m.f} photo${nc}"><div class="img"><svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-label="Foto"><circle cx="290" cy="120" r="34" fill="#ffe2b0" opacity=".9"/><path d="M0 210 L70 150 L130 190 L210 120 L290 185 L350 150 L400 175 L400 300 L0 300Z" fill="#5a3a63"/><path d="M0 245 L90 200 L170 235 L250 195 L330 240 L400 220 L400 300 L0 300Z" fill="#2a1f3b"/></svg></div>${m.x?`<p>${m.x}</p>`:''}</div>`;
+  }
+  return hd+`<div class="b ${m.f}${nc}">${m.x}</div>`;
+}
+function openChat(c){
+  current=c; c.unread=false; stopPlay(); closePop(true);
+  $('#v-chat').style.setProperty('--ch', c.h[0]);
+  $('#v-chat').classList.toggle('nograd',!gradOn);
+  $('#who').innerHTML = `${av(c)}<span style="min-width:0"><b>${c.name}</b><small>${c.group?c.members:c.seen}</small></span>`;
+  if(canVT) $('#who .av').style.viewTransitionName='peer';
+  current.msgs = current.msgs || thread(c);
+  const m=current.msgs, box=$('#msgs');
+  box.innerHTML = m.map((x,i)=>msgHTML(x,i,m[i-1])).join('');
+  const kids=[...box.children], n=kids.length;
+  kids.forEach((k,i)=>k.style.setProperty('--i', Math.max(0, i-(n-10))));
+  box.classList.remove('settle'); void box.offsetWidth; box.classList.add('settle');
+  wireVoices(box);
+  const sc=$('#chatScroll'); sc.scrollTop=sc.scrollHeight;
+}
+function wireVoices(scope){ scope.querySelectorAll('.voice').forEach(v=>{ if(!v.dataset.w){ v.dataset.w=1; v.querySelector('.play').onclick=()=>togglePlay(v);} }); }
+function appendMsg(m){
+  const list=current.msgs, prev=list[list.length-1]; list.push(m);
+  const box=$('#msgs'); box.classList.remove('settle');
+  box.insertAdjacentHTML('beforeend', msgHTML(m, list.length-1, prev, true));
+  wireVoices(box);
+  const sc=$('#chatScroll'); sc.scrollTo({top:sc.scrollHeight, behavior: reduced?'auto':'smooth'});
+}
+function stopPlay(){ if(playing){clearInterval(playing.timer); const v=playing.el; v.querySelector('.play').classList.remove('alt'); v.querySelectorAll('.wave i').forEach(b=>b.classList.remove('p')); v.querySelector('.vt').textContent=fmt(+v.dataset.d); playing=null;} }
+function togglePlay(v){
+  if(playing && playing.el===v){ stopPlay(); return; }
+  stopPlay();
+  const d=+v.dataset.d, bs=[...v.querySelectorAll('.wave i')]; let t=0;
+  v.querySelector('.play').classList.add('alt');
+  playing={el:v,timer:setInterval(()=>{t+=.1; const k=Math.round(t/d*bs.length);
+    bs.forEach((b,i)=>b.classList.toggle('p',i<k)); v.querySelector('.vt').textContent=fmt(Math.max(0,d-t));
+    if(t>=d) stopPlay(); },100)};
+}
+const now=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+$('#sendBtn').innerHTML = swapIcons(I.mic, I.send);
+function updSend(){ const has=$('#msgInput').value.trim().length>0; $('#sendBtn').classList.toggle('alt',has); $('#sendBtn').setAttribute('aria-label',has?'Senden':'Sprachnachricht aufnehmen'); }
+$('#msgInput').addEventListener('input',updSend);
+$('#inbar').addEventListener('submit',e=>{
+  e.preventDefault(); const v=$('#msgInput').value.trim();
+  appendMsg(v?{f:'me',x:v.replace(/&/g,'&amp;').replace(/</g,'&lt;'),time:now()}:{f:'me',voice:3,time:now()});
+  $('#msgInput').value=''; updSend();
+});
+/* attachment popover */
+$('#pop').innerHTML = [['image','Foto & Video'],['camera','Kamera'],['file','Dokument'],['pin','Standort']].map(([k,l])=>`<button type="button" data-k="${k}">${I[k]}${l}</button>`).join('');
+function openPop(){ const p=$('#pop'); p.hidden=false; requestAnimationFrame(()=>p.classList.add('open')); $('#plus').classList.add('open'); $('#plus').setAttribute('aria-expanded','true'); }
+function closePop(instant){ const p=$('#pop'); p.classList.remove('open'); $('#plus').classList.remove('open'); $('#plus').setAttribute('aria-expanded','false');
+  if(instant) p.hidden=true; else setTimeout(()=>{ if(!p.classList.contains('open')) p.hidden=true; },170); }
+$('#plus').onclick=e=>{ e.stopPropagation(); $('#pop').classList.contains('open')?closePop():openPop(); };
+$('#pop').querySelectorAll('button').forEach(b=>b.onclick=()=>{ closePop(); if(b.dataset.k==='image') setTimeout(()=>appendMsg({f:'me',photo:true,x:'',time:now()}),120); });
+document.addEventListener('click',e=>{ if($('#pop').classList.contains('open') && !e.target.closest('#pop')) closePop(); });
+$('#back').innerHTML=I.back; $('#back').onclick=()=>{ returnTo=current.id; go(current.group?'gruppen':'chats'); };
+$('#callbtn').innerHTML=I.calls; $('#plus').innerHTML=I.plus; updSend();
+
+/* ---------- login ---------- */
+function renderLogin(step){
+  const box=$('#loginBox');
+  if(step===1){
+    box.innerHTML=`<h1>Mit WhatsApp<br>verbinden</h1>
+      <p class="lead">Diese App wird ein verknüpftes Gerät deines WhatsApp-Kontos. Alles läuft auf diesem Handy, ohne Server.</p>
+      <label class="inp glass"><span>+49</span><input id="num" inputmode="tel" value="151 23452047" aria-label="Telefonnummer"></label>
+      <div class="spacer"></div>
+      <button class="cta" id="next">Code anfordern</button>
+      <button class="ghost" id="skip">Entwurf: überspringen</button>`;
+    $('#next').onclick=()=>{ const b=$('#next'); b.textContent='Code wird angefordert …'; b.disabled=true; setTimeout(()=>renderLogin(2), 650); };
+    $('#skip').onclick=()=>go('chats');
+  } else if(step===2){
+    const code='R7KD2QXM';
+    box.innerHTML=`<h1>Dein Code</h1>
+      <div class="code" aria-label="Kopplungscode ${code}">${code.split('').map((c,i)=>(i===4?'<em></em>':'')+`<i style="--i:${i}">${c}</i>`).join('')}</div>
+      <button class="ghost glass" style="align-self:center" id="copy">Code kopieren</button>
+      <ol class="steps">
+        <li><span>Öffne <b>WhatsApp</b> auf deinem Handy</span></li>
+        <li><span>Tippe auf <b>Verknüpfte Geräte</b> und dann <b>Gerät hinzufügen</b></span></li>
+        <li><span>Wähle <b>Stattdessen mit Telefonnummer verknüpfen</b> und gib den Code ein</span></li>
+      </ol>
+      <div class="spacer"></div>
+      <div class="wait"><span></span>Warte auf Bestätigung …</div>
+      <button class="cta" id="sim">Entwurf: Verbindung simulieren</button>`;
+    $('#copy').onclick=e=>{const b=e.currentTarget;(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>b.textContent='Kopiert',()=>b.textContent=code)};
+    $('#sim').onclick=()=>renderLogin(3);
+  } else {
+    box.innerHTML=`<div class="ok">${I.check}</div><h1 style="text-align:center">Verbunden</h1>
+      <p class="lead" style="text-align:center;margin-inline:auto">Deine Chats werden geladen. Beim ersten Mal dauert das ein paar Sekunden.</p>
+      <div class="spacer"></div><button class="cta" id="toChats">Zu den Chats</button>`;
+    $('#toChats').onclick=()=>{ loading=true; go('chats'); setTimeout(()=>{ loading=false; if(tab==='chats'||tab==='gruppen') renderMain(); }, 1100); };
+  }
+  [...box.children].forEach((el,i)=>{ el.style.animation=`rowIn 320ms var(--ease-out) ${i*40}ms both`; });
+}
+
+/* ---------- restore prefs ---------- */
+(()=>{const r=document.documentElement.style;const a=store.get('wa-accent');if(a)r.setProperty('--accent',a);
+  const ga=store.get('wa2-ga');if(ga)r.setProperty('--glass-a',ga);const gb=store.get('wa2-gb');if(gb)r.setProperty('--glass-blur',gb+'px');
+  if(store.get('wa-grad')==='0')gradOn=false;})();
+route();
+</script>

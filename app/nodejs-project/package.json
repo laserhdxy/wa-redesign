@@ -1,0 +1,11 @@
+{
+  "name": "wa-remake-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "dependencies": {
+    "baileys": "7.0.0-rc14",
+    "pino": "9.14.0"
+  }
+}

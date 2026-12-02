@@ -1,0 +1,9 @@
+.gradle/
+build/
+android/build/
+android/.cxx/
+local.properties
+android/src/main/assets/nodejs-project.zip
+nodejs-project/node_modules/
+nodejs-project/data/
+testlogs/

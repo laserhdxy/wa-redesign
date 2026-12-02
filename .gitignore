@@ -1,0 +1,59 @@
+# === PRIVATE: WhatsApp session keys + real chats. NEVER commit. ===
+spikes/backend-pc/auth/
+spikes/backend-pc/out/
+spikes/backend-pc/out-daemon*.log
+creds.json
+lid-mapping-*.json
+app-state-sync-*.json
+sender-key-*.json
+session-*.json
+pre-key-*.json
+store.json
+app/testlogs/
+app/nodejs-project/data/
+**/wa-data/
+**/wa.db
+**/wa.db-*
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.env
+.env*
+chat-export*
+_chat.txt
+
+# === Signing / local config ===
+app/keystore.properties
+keystore.properties
+*.jks
+*.keystore
+local.properties
+
+# === Build output / dependencies ===
+node_modules/
+build/
+.gradle/
+.cxx/
+.idea/
+*.iml
+captures/
+app/android/src/main/assets/nodejs-project.zip
+**/assets/nodejs-project.zip
+# nodejs-mobile prebuilt (~50 MB); download it, see README "Build from source"
+**/jniLibs/**/libnode.so
+
+# === Binaries: APKs only go to GitHub Releases ===
+*.apk
+*.aab
+app/release/*.apk
+
+# === Obsidian vault (German original stays local; English version is in docs/vault/) ===
+vault/
+
+# === Tooling caches ===
+.impeccable/hook.cache.json
+
+# OS
+.DS_Store
+Thumbs.db
