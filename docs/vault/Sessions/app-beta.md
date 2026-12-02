@@ -7,7 +7,7 @@ Stack: Kotlin 2.0.21 + Compose (Material 3, dark) · Room 2.6.1 · nodejs-mobile
 |---|---|
 | Pairing on the phone (number → large code + Copy + Open WhatsApp → enter → 515 → connected) | ✅ code in < 1 s; automatic new socket after 515; service stays in foreground |
 | Never pair again | ✅ updates/restarts reconnect with stored session (`creds.update` serialized) |
-| Chat list | ✅ history sync ~250 chats, ~7800 messages, ~1200 contacts in ~8 s; all LID chats resolved; avatars cached as 96 px JPG |
+| Chat list | ✅ history sync of a few hundred chats, several thousand messages and ~1k contacts in a few seconds; all LID chats resolved; avatars cached as 96 px JPG |
 | Chat: text, voice notes, placeholders for other media, live, de-duplicated by `key.id` | ✅ |
 | Send text / voice note (Opus/OGG, ptt, waveform) | ✅ arrives as real voice note |
 | Receive voice notes | ✅ new ones automatically; weeks-old = unavailable (known) |
@@ -34,13 +34,13 @@ Stack: Kotlin 2.0.21 + Compose (Material 3, dark) · Room 2.6.1 · nodejs-mobile
 7. Android warns about debuggable/non-16KB app (known).
 8. Old stored error text was shown as a toast on start → only show errors newer than app start.
 
-## Overnight test (no USB, ~17.5 h)
+## Overnight test (no USB, whole night)
 | Period | Connected | Finding |
 |---|---|---|
-| 22–23 h | 99 % | stable |
-| 23–24 h | 85 % | from 23:44 WhatsApp closes every connection ~58 s after open (428) |
-| 0–1 h | 43 % | from 00:02 only 405 "Connection Failure" |
-| 1 h → morning | ~0 % | ~500 attempts, all 405 (backoff worked) |
+| 1st hour | 99 % | stable |
+| 2nd hour | 85 % | after ~1.5 h WhatsApp closes every connection ~58 s after open (428) |
+| 3rd hour | 43 % | after ~2 h only 405 "Connection Failure" |
+| rest of the night | ~0 % | hundreds of attempts, all 405 (backoff worked) |
 - **Cause 1, Doze:** CPU sleeps, keepalive (30 s) can't be sent → WhatsApp drops after ~60 s. Fix: partial wake lock while paired.
 - **Cause 2, 405:** WhatsApp Web version was fetched only once at start and became stale. Fix: refresh on 405. A fresh start reconnected in 2 s and fetched the missed messages.
 - Conclusion: stable while the phone is awake; needs wake lock + version refresh → new overnight test.

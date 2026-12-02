@@ -28,7 +28,7 @@ DB v2 → v3 → v4 (new tables/columns only; chat and message counts verified u
 
 ## Feedback round 2
 - Emoji sending: no reproducible bug; added emoji/sticker panel (~200 emojis; stickers = recent `.webp`).
-- Old read receipts: ~2500 own messages lacked status → 147 from raw data, ~1775 derived (a later reply means read); rest unknown.
+- Old read receipts: thousands of own messages lacked status → a few from raw data, most derived (a later reply means read); rest unknown.
 - Chat info redesigned (header, actions, tabs Members · Media · Statistics · Settings). Statistics per chat and global.
 - **Performance:** jank 6.9–8.8 % → 0.12 % (p90 frame 73–81 ms → 10 ms). Main cause: the APK was `debuggable` (no AOT). Also: fewer reloads on presence events, avatars pre-decoded, baseline profile.
 - **Read status without ticks, variant A:** an underline under the time fills (⅓ sent, ⅔ delivered, full accent = read, groups proportional, red wave = failed).

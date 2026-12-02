@@ -11,7 +11,7 @@
 | Test | Result |
 |---|---|
 | 8-digit code login | ✅ worked on first try; cause of an earlier failed attempt found |
-| Chat list | ✅ ~290 chats, names via LID mapping |
+| Chat list | ✅ several hundred chats, names via LID mapping |
 | Send message | ✅ |
 | Profile pictures | ✅ (cache them, URLs expire) |
 | Receive voice note | ✅ fresh / ⚠️ old (weeks) not yet |
@@ -36,4 +36,4 @@
 | research agent | Baileys status + ban risk | – | ✅ [[Research/Baileys status and ban risk]] |
 
 ## Test device
-Android 17 (SDK 37) phone, connected via ADB. Dev PC: Node 24, JDK 21, Android SDK.
+Recent Android phone, connected via ADB. Dev PC: Node 24, JDK 21, Android SDK.

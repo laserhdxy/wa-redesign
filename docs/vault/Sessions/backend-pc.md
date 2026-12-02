@@ -6,7 +6,7 @@
 | # | Test | Result |
 |---|---|---|
 | 1 | Login by 8-digit code | ✅ Code requested at the first `connection.update` with `qr`. ~35 s later `isNewLogin`, then disconnect **515**, new socket, connected after 3 s. Reconnect with stored session works. |
-| 2 | Chat list (history sync) | ✅ right after pairing: ~290 chats, ~1200 contacts, ~5300 messages in ~7 s. ⚠️ ~80 chats use `@lid` IDs; ~75 of them map to phone numbers via `lidMapping.getPNForLID()`. Older messages per chat via `fetchMessageHistory()` ✅. |
+| 2 | Chat list (history sync) | ✅ right after pairing: several hundred chats, ~1k contacts and several thousand messages in a few seconds. ⚠️ Some chats use `@lid` IDs; most of them map to phone numbers via `lidMapping.getPNForLID()`. Older messages per chat via `fetchMessageHistory()` ✅. |
 | 3 | Message to self | ✅ |
 | 4 | Profile pictures | ✅ (URLs are short-lived: download and cache immediately; `item-not-found` = no picture) |
 | 5 | Receive voice note | ✅ fresh (OGG/Opus decodes fine); ❌ old media (CDN returns 403 after some weeks) |
