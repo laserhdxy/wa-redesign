@@ -49,7 +49,7 @@ app/android/src/main/assets/nodejs-project.zip
 app/release/*.apk
 
 # === Obsidian vault (German original stays local; English version is in docs/vault/) ===
-vault/
+/vault/
 
 # === Tooling caches ===
 .impeccable/hook.cache.json
