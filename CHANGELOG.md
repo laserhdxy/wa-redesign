@@ -1,7 +1,7 @@
 # Changelog
 
 ## alpha2.3 (first public release)
-- MIT license, release guide (`docs/RELEASING.md`).
+- GPL-3.0 license (because of the bundled `libsignal`), third-party notices, release guide (`docs/RELEASING.md`).
 - App fully translated to English.
 - In-app updater (GitHub Releases).
 - "Customize" options (app icon, name, color, …).

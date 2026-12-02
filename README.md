@@ -1,6 +1,6 @@
 # WA Redesign
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Status: alpha](https://img.shields.io/badge/status-alpha-orange) [![Latest release](https://img.shields.io/github/v/release/laserhdxy/whatsapp-redesign?include_prereleases)](https://github.com/laserhdxy/whatsapp-redesign/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE) ![Status: alpha](https://img.shields.io/badge/status-alpha-orange) [![Latest release](https://img.shields.io/github/v/release/laserhdxy/whatsapp-redesign?include_prereleases)](https://github.com/laserhdxy/whatsapp-redesign/releases/latest)
 
 A native Android app with a glass-style design that uses your own WhatsApp account as a linked device. Everything runs on your phone, with no server in between.
 
@@ -98,18 +98,19 @@ Everything stays on your device. There is no backend, no analytics and no tracki
 - `libnode.so` is not 16 KB page-aligned (fine on 4 KB devices; may not load on 16 KB-page devices, and not Play Store compliant).
 - Pin / archive / mute / folders are **local only** and not synced to WhatsApp.
 - "Read by" for other people's group messages is not possible (WhatsApp only sends receipts to the sender).
-- Beta builds are `debuggable` for now.
 
 ## Credits
 
-- [Baileys](https://github.com/WhiskeySockets/Baileys) (MIT) – WhatsApp Web protocol
+- [Baileys](https://github.com/WhiskeySockets/Baileys) (MIT) – WhatsApp Web protocol, with [libsignal](https://github.com/WhiskeySockets/libsignal-node) (GPL-3.0)
 - [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile) – Node.js on Android
 - [Haze](https://github.com/chrisbanes/haze) – glass/blur effects for Compose
-- Fonts: DM Sans, Inter, Plus Jakarta Sans (SIL OFL 1.1)
+- Fonts: DM Sans, Inter, Plus Jakarta Sans (SIL OFL 1.1, [license texts](docs/licenses/fonts/))
 - Design inspired by the music app [Melo](https://github.com/aarush-io/melo)
 
 ## License
 
-[MIT](LICENSE) © 2026 laserhdxy. Third-party components keep their own licenses (see Credits).
+[GNU GPL v3.0](LICENSE) © 2026 laserhdxy. The app bundles `libsignal` (GPL-3.0), so the app as a whole is GPL-3.0. Third-party components keep their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+"WhatsApp" is a trademark of WhatsApp LLC / Meta Platforms, Inc. This project is not affiliated with or endorsed by them; the name is used only to describe compatibility.
 
 Issues and feature requests: [https://github.com/laserhdxy/whatsapp-redesign/issues](https://github.com/laserhdxy/whatsapp-redesign/issues). Releasing: [docs/RELEASING.md](docs/RELEASING.md).
