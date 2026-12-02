@@ -15,8 +15,19 @@ A native Android app with a glass-style design that uses your own WhatsApp accou
 
 ## Preview
 
-<!-- Screenshots will be added to docs/screenshots/ -->
-*Screenshots coming soon (`docs/screenshots/`).*
+<p align="center">
+  <img src="docs/screenshots/01-chats.png" width="200" alt="Chat list">
+  <img src="docs/screenshots/02-chat.png" width="200" alt="Chat">
+  <img src="docs/screenshots/03-groups.png" width="200" alt="Groups">
+  <img src="docs/screenshots/05-group-chat.png" width="200" alt="Group chat">
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-statistics.png" width="200" alt="Statistics">
+  <img src="docs/screenshots/06-me.png" width="200" alt="Me">
+  <img src="docs/screenshots/07-customize.png" width="200" alt="Customize">
+</p>
+
+<sub>All chats shown are fake demo data (built-in demo mode).</sub>
 
 ## Features
 
