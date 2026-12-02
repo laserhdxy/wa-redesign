@@ -2,18 +2,6 @@
 
 **⚠️ This app is in alpha.** Unofficial, not affiliated with WhatsApp/Meta; uses an unofficial protocol, so your account could be banned. Use at your own risk ([DISCLAIMER](../blob/main/DISCLAIMER.md)).
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/01-chats.png" width="200" alt="Chat list">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/02-chat.png" width="200" alt="Chat">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/03-groups.png" width="200" alt="Groups">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/05-group-chat.png" width="200" alt="Group chat">
-</p>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/04-statistics.png" width="200" alt="Statistics">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/06-me.png" width="200" alt="Me">
-  <img src="https://raw.githubusercontent.com/laserhdxy/whatsapp-redesign/main/docs/screenshots/07-customize.png" width="200" alt="Customize">
-</p>
-
 ### What's new
 - App fully in English
 - In-app updater (GitHub Releases)
